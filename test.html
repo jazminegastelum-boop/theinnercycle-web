@@ -170,7 +170,7 @@
     <div class="cta-box">
       <h2 data-t="cta_titulo"></h2>
       <p data-t="cta_texto"></p>
-      <a class="btn" href="unete.html" data-t="cta_boton"></a>
+      <a class="btn" href="registro.html" data-t="cta_boton"></a>
     </div>
 
     <div class="card" id="guardar-card">
@@ -243,7 +243,7 @@ var T = {
     areas:[['Tu cuerpo','Bochornos, corazón, sueño, articulaciones'],['Tu mente y tus emociones','Ánimo, irritabilidad, ansiedad, agotamiento'],['Tu bienestar íntimo','Vida sexual, vejiga, resequedad']],
     cta_titulo:'Este es tu punto de partida.',
     cta_texto:'En The Inner Cycle lo medimos mes a mes y te acompañamos por WhatsApp con pequeños cambios en tu sueño, tu alimentación, tu movimiento y tu manejo del estrés, para que veas cómo mejora y llegues con tu ginecóloga con datos reales, no con "creo que…".',
-    cta_boton:'Quiero empezar',
+    cta_boton:'Pruébalo gratis 7 días',
     guardar_titulo:'¿Quieres guardar tu resultado?', guardar_hint:'Te lo mandamos por WhatsApp para que lo tengas a la mano o se lo enseñes a tu médica.',
     nombre:'Tu nombre', whatsapp:'Tu WhatsApp (con código de país)', email:'Tu email (opcional)',
     consent:'Acepto que The Inner Cycle guarde mis respuestas de este test y mis datos de contacto para enviarme mi resultado por WhatsApp. Puedo pedir que se borren en cualquier momento.',
@@ -294,7 +294,7 @@ var T = {
     areas:[['Your body','Hot flashes, heart, sleep, joints'],['Your mind and emotions','Mood, irritability, anxiety, exhaustion'],['Your intimate wellbeing','Sex life, bladder, dryness']],
     cta_titulo:'This is your starting point.',
     cta_texto:'At The Inner Cycle we measure it month by month and support you on WhatsApp with small changes in your sleep, food, movement and stress, so you can see it improve and walk into your gynecologist\'s office with real data, not "I think…".',
-    cta_boton:'I want to start',
+    cta_boton:'Try it free for 7 days',
     guardar_titulo:'Want to save your result?', guardar_hint:"We'll send it to you on WhatsApp so you have it at hand or can show it to your doctor.",
     nombre:'Your name', whatsapp:'Your WhatsApp (with country code)', email:'Your email (optional)',
     consent:'I agree that The Inner Cycle stores my answers to this test and my contact details to send me my result on WhatsApp. I can ask for them to be deleted at any time.',
@@ -441,7 +441,7 @@ function guardar(){
     if (!r.ok) throw new Error('http ' + r.status);
     document.getElementById('g-wa-btn').href = 'https://wa.me/' + TIC_WHATSAPP + '?text=' + encodeURIComponent(t('wa_msg') + codigo);
     document.getElementById('g-ok').hidden = false; btn.hidden = true;
-    try { localStorage.setItem('tic_test', JSON.stringify({ nombre: nombre, whatsapp: wa, email: email, edad: estado.edad, regla: estado.regla, sinRegla: estado.sinRegla, total: estado.total, fecha: new Date().toISOString() })); } catch(e){}
+    try { localStorage.setItem('tic_test', JSON.stringify({ codigo: codigo, nombre: nombre, whatsapp: wa, email: email, edad: estado.edad, regla: estado.regla, sinRegla: estado.sinRegla, total: estado.total, fecha: new Date().toISOString() })); } catch(e){}
   }).catch(function(){ btn.disabled = false; error('err3', t('err_envio')); });
 }
 
