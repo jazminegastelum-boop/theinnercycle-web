@@ -412,7 +412,7 @@ function pintarResultado(){
     var col = pct < 25 ? COLORES[0] : pct < 50 ? COLORES[1] : pct < 75 ? COLORES[2] : COLORES[3];
     a.innerHTML += '<div class="area"><div class="area-head"><div>' + ar[0] + '<small>' + ar[1] + '</small></div><div><b>' + estado.areas[i] + '</b> / ' + MAX_AREA[i] + '</div></div><div class="bar"><span style="width:' + Math.max(pct, 3) + '%;background:' + col + '"></span></div></div>';
   });
-  var url = 'https://theinnercycle.com/test.html';
+  var url = 'https://theinnercycle.com/test';
   document.getElementById('share-link').href = 'https://wa.me/?text=' + encodeURIComponent(t('share_msg') + url);
 }
 
