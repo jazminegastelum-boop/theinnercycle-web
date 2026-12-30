@@ -385,7 +385,17 @@ function verResultado(){
   estado.total = estado.resp.reduce(function(a, b){ return a + b; }, 0);
   estado.nivel = estado.total <= 4 ? 0 : estado.total <= 8 ? 1 : estado.total <= 16 ? 2 : 3;
   estado.areas = AREAS.map(function(ids){ return ids.reduce(function(a, i){ return a + estado.resp[i]; }, 0); });
+  recordarTest('');
   pintarResultado(); mostrar('resultado');
+}
+
+// Deja el test en esta pestaña para que /registro lo guarde junto con sus datos (solo si ella acepta ahi)
+function recordarTest(codigo){
+  var p = new URLSearchParams(location.search);
+  try { sessionStorage.setItem('tic_test_actual', JSON.stringify({
+    codigo: codigo, respuestas: estado.resp, total: estado.total, edad: estado.edad, regla: estado.regla, sinRegla: estado.sinRegla,
+    origen: p.get('utm_source') || p.get('src') || document.referrer || ''
+  })); } catch(e){}
 }
 
 function contexto(){
@@ -441,6 +451,7 @@ function guardar(){
     if (!r.ok) throw new Error('http ' + r.status);
     document.getElementById('g-wa-btn').href = 'https://wa.me/' + TIC_WHATSAPP + '?text=' + encodeURIComponent(t('wa_msg') + codigo);
     document.getElementById('g-ok').hidden = false; btn.hidden = true;
+    recordarTest(codigo);
     try { localStorage.setItem('tic_test', JSON.stringify({ codigo: codigo, nombre: nombre, whatsapp: wa, email: email, edad: estado.edad, regla: estado.regla, sinRegla: estado.sinRegla, total: estado.total, fecha: new Date().toISOString() })); } catch(e){}
   }).catch(function(){ btn.disabled = false; error('err3', t('err_envio')); });
 }

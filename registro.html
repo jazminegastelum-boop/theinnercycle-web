@@ -137,6 +137,8 @@
       <h2 data-t="form_titulo"></h2>
       <p class="hint" data-t="form_hint"></p>
 
+      <div class="ok" id="aviso-test" style="margin:0 0 6px" hidden></div>
+
       <label class="field" for="nombre" data-t="nombre"></label>
       <input type="text" id="nombre" autocomplete="given-name" maxlength="60">
 
@@ -149,6 +151,7 @@
       <label class="field" for="email" data-t="email"></label>
       <input type="email" id="email" autocomplete="email" maxlength="120">
 
+      <div id="bloque-ya-en-test">
       <label class="field" for="edad" data-t="edad"></label>
       <input type="number" id="edad" min="18" max="90" inputmode="numeric">
 
@@ -157,6 +160,7 @@
       <div id="bloque-sin-regla" hidden>
         <label class="field" data-t="sin_regla_cuanto"></label>
         <div class="options" id="sinregla-opts"></div>
+      </div>
       </div>
       <div id="bloque-fecha" hidden>
         <label class="field" for="ultima" data-t="ultima"></label>
@@ -261,6 +265,8 @@ var T = {
     tono_ops:['Directa — clara, sin rodeos','Suave — con calma y mucha calidez','Espiritual — con un enfoque más espiritual'],
     hora:'¿A qué hora quieres tu pregunta de la noche?',
     consent:'Acepto que The Inner Cycle guarde estos datos para acompañarme por WhatsApp. Puedo pedir que los borren cuando quiera.',
+    consent_test:'Acepto que The Inner Cycle guarde estos datos y mis respuestas del test para acompañarme por WhatsApp. Puedo pedir que los borren cuando quiera.',
+    aviso_test:'✓ Ya tenemos tu resultado del test ({n} de 44). Será tu punto de partida.',
     boton:'Empezar mi prueba gratis',
     sin_tarjeta:'Sin tarjeta. Al terminar la semana tú decides si continúas.',
     listo_eyebrow:'Último paso',
@@ -304,6 +310,8 @@ var T = {
     tono_ops:['Direct — clear, no beating around the bush','Gentle — calm and very warm','Spiritual — with a more spiritual approach'],
     hora:'What time do you want your night question?',
     consent:'I agree that The Inner Cycle stores this information to support me on WhatsApp. I can ask for it to be deleted at any time.',
+    consent_test:'I agree that The Inner Cycle stores this information and my test answers to support me on WhatsApp. I can ask for it to be deleted at any time.',
+    aviso_test:'✓ We already have your test result ({n} out of 44). It will be your starting point.',
     boton:'Start my free trial',
     sin_tarjeta:'No card needed. At the end of the week you decide whether to continue.',
     listo_eyebrow:'Last step',
@@ -328,6 +336,16 @@ var lang = 'es';
 var estado = { regla:null, sinRegla:null, area:null, tono:null, hora:null };
 var params = new URLSearchParams(location.search);
 var codigoTest = (params.get('codigo') || '').toUpperCase();
+
+// Test hecho en esta misma visita: se guarda junto con el registro, sin pasos extra
+var testActual = null;
+try {
+  var tj = JSON.parse(sessionStorage.getItem('tic_test_actual') || 'null');
+  if (tj && Array.isArray(tj.respuestas) && tj.respuestas.length === 11 && tj.edad >= 18 && tj.edad <= 90 && typeof tj.regla === 'number') testActual = tj;
+} catch(e){}
+// Si llega con el codigo de otro test, manda ese
+if (testActual && /^T[A-Z0-9]{5}$/.test(codigoTest) && codigoTest !== testActual.codigo) testActual = null;
+if (testActual) codigoTest = testActual.codigo || ('T' + Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '0'));
 
 function t(k){ return T[lang][k]; }
 function error(msg){ var e = document.getElementById('err'); e.textContent = msg; e.hidden = !msg; }
@@ -363,6 +381,11 @@ function render(){
     l.querySelector('input').addEventListener('change', function(){ estado.hora = i; progreso(); });
     h.appendChild(l);
   });
+  if (testActual) {
+    var av = document.getElementById('aviso-test'); av.hidden = false; av.textContent = t('aviso_test').replace('{n}', testActual.total);
+    document.getElementById('bloque-ya-en-test').hidden = true;
+    document.querySelector('[data-t="consent"]').textContent = t('consent_test');
+  }
   bloques(); progreso();
 }
 
@@ -423,11 +446,13 @@ function enviar(){
       area_enfoque: lang === 'en' ? T.en.area_ops[estado.area] : AREAS_ES[estado.area],
       tono: 'Directa', hora_diario: HORAS[estado.hora],
       codigo_test: /^T[A-Z0-9]{5}$/.test(codigoTest) ? codigoTest : '',
+      respuestas_test: (testActual && !testActual.codigo) ? testActual.respuestas : null,
       consentimiento: true,
-      origen: params.get('utm_source') || params.get('src') || document.referrer || ''
+      origen: params.get('utm_source') || params.get('src') || (testActual && testActual.origen) || document.referrer || ''
     })
   }).then(function(r){
     if (!r.ok) throw new Error('http ' + r.status);
+    try { sessionStorage.removeItem('tic_test_actual'); } catch(e){}
     document.getElementById('listo-titulo').textContent = t('listo_hola').replace('{n}', nombre.split(' ')[0]);
     document.getElementById('btn-wa').href = 'https://wa.me/' + TIC_WHATSAPP + '?text=' + encodeURIComponent(t('wa_msg') + codigo);
     ['hero','incluye','form'].forEach(function(id){ document.getElementById(id).hidden = true; });
@@ -472,6 +497,12 @@ document.getElementById('pais').addEventListener('change', actualizarPrefijo);
       render();
     }
   } catch(e){}
+  // lo del test de esta visita manda sobre lo anterior
+  if (testActual) {
+    document.getElementById('edad').value = testActual.edad;
+    estado.regla = testActual.regla; estado.sinRegla = (typeof testActual.sinRegla === 'number') ? testActual.sinRegla : null;
+    render();
+  }
 })();
 </script>
 </body>
